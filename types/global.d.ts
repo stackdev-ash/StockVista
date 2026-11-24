@@ -109,6 +109,7 @@ declare global {
     type ProfileData = {
         name?: string;
         marketCapitalization?: number;
+        exchange?: string;
         logo?:string;
     };
 

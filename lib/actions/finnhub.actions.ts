@@ -39,7 +39,6 @@ async function fetchJSON<T>(
 
 export { fetchJSON };
 
-
 export const searchStocks = cache(
   async (query?: string): Promise<StockWithWatchlistStatus[]> => {
     try {
@@ -145,6 +144,33 @@ export const searchStocks = cache(
   },
 );
 
+const getTradingViewSymbol = (
+  symbol: string,
+  exchange?: string,
+): string | null => {
+  if (!exchange) return null;
+
+  const normalizedExchange = exchange.toUpperCase();
+
+  if (normalizedExchange.includes("NASDAQ")) {
+    return `NASDAQ:${symbol}`;
+  }
+
+  if (
+    normalizedExchange.includes("NEW YORK STOCK EXCHANGE") ||
+    normalizedExchange.includes("NYSE")
+  ) {
+    return `NYSE:${symbol}`;
+  }
+
+  if (normalizedExchange.includes("NYSE AMERICAN")) {
+    return `AMEX:${symbol}`;
+  }
+
+  // Do not guess an exchange if it isn't recognized.
+  return null;
+};
+
 // Fetch stock details by symbol
 export const getStocksDetails = cache(async (symbol: string) => {
   const cleanSymbol = symbol.trim().toUpperCase();
@@ -182,6 +208,10 @@ export const getStocksDetails = cache(async (symbol: string) => {
 
     return {
       symbol: cleanSymbol,
+      tradingViewSymbol: getTradingViewSymbol(
+        cleanSymbol,
+        profileData.exchange,
+      ),
       company: profileData?.name,
       logo: profileData.logo,
       currentPrice: quoteData.c,
@@ -204,29 +234,24 @@ export const getStocksDetails = cache(async (symbol: string) => {
   }
 });
 
+export const getWatchlistStockData = cache(async (symbol: string) => {
+  const quote = await fetchJSON(
+    `${FINNHUB_BASE_URL}/quote?symbol=${symbol}&token=${NEXT_PUBLIC_FINNHUB_API_KEY}`,
+    60,
+  );
 
-export const getWatchlistStockData = cache(
-  async (symbol: string) => {
-    const quote = await fetchJSON(
-      `${FINNHUB_BASE_URL}/quote?symbol=${symbol}&token=${NEXT_PUBLIC_FINNHUB_API_KEY}`,
-      60,
-    );
+  const quoteData = quote as QuoteData;
 
-    const quoteData = quote as QuoteData;
+  if (quoteData?.c === undefined)
+    throw new Error("Invalid stock data received from API");
 
-      if (quoteData?.c === undefined)
-      throw new Error("Invalid stock data received from API");
-
-    return {
-      currentPrice: quoteData.c,
-      changePercent: quoteData.dp || 0,
-      priceFormatted: formatPrice(quoteData.c),
-      changeFormatted: formatChangePercent(quoteData.dp || 0),
-    };
-  }
-);
-
-
+  return {
+    currentPrice: quoteData.c,
+    changePercent: quoteData.dp || 0,
+    priceFormatted: formatPrice(quoteData.c),
+    changeFormatted: formatChangePercent(quoteData.dp || 0),
+  };
+});
 
 // new feature will use later
 // export async function getNews(

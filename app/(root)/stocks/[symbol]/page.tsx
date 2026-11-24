@@ -61,27 +61,29 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
         <div className="flex flex-col gap-6">
           <div className="flex items-center justify-between">
             <WatchlistButton
-              symbol={symbol.toUpperCase()}
+              symbol={stockData.symbol}
               company={stockData.company}
               isInWatchlist={isInWatchlist}
             />
           </div>
 
-          <TradingViewWidget
-            scriptUrl={`${scriptUrl}technical-analysis.js`}
-            config={TECHNICAL_ANALYSIS_WIDGET_CONFIG(symbol)}
-            height={400}
-          />
+          {stockData.tradingViewSymbol && (
+            <TradingViewWidget
+              scriptUrl={`${scriptUrl}technical-analysis.js`}
+              config={TECHNICAL_ANALYSIS_WIDGET_CONFIG(stockData.tradingViewSymbol)}
+              height={400}
+            />
+          )}
 
           <TradingViewWidget
             scriptUrl={`${scriptUrl}company-profile.js`}
-            config={COMPANY_PROFILE_WIDGET_CONFIG(symbol)}
+            config={COMPANY_PROFILE_WIDGET_CONFIG(stockData.symbol)}
             height={440}
           />
 
           <TradingViewWidget
             scriptUrl={`${scriptUrl}financials.js`}
-            config={COMPANY_FINANCIALS_WIDGET_CONFIG(symbol)}
+            config={COMPANY_FINANCIALS_WIDGET_CONFIG(stockData.symbol)}
             height={464}
           />
         </div>
