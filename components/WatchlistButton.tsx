@@ -21,10 +21,9 @@ export const WatchlistButton = ({
   const router = useRouter();
   const [added, setAdded] = useState<boolean>(!!isInWatchlist);
 
-  const label = useMemo(() => {
-    if (type === "icon") return added ? "" : "";
-    return added ? "Remove from Watchlist" : "Add to Watchlist";
-  }, [added, type]);
+  const label = added
+    ? `Remove ${symbol} from Watchlist`
+    : `Add ${symbol} to Watchlist`;
 
   // Handle adding/removing stocks from watchlist
   const toggleWatchlist = async () => {
