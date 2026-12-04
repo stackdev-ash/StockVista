@@ -15,10 +15,10 @@ const Header = async ({ user }: { user: User }) => {
           <Image
             src="/assets/icons/icons.svg"
             alt="StockVista logo"
-            width={140}
+            width={32}
             height={32}
             priority
-            className="h-8 w-auto cursor-pointer"
+            className="h-8 w-8 shrink-0 cursor-pointer"
           />
 
           <span className="text-xl font-bold text-white">StockVista</span>
