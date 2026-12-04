@@ -10,6 +10,7 @@ interface TradingViewWidgetProps {
   config: Record<string, unknown>;
   height?: number;
   className?: string;
+  lazy?: boolean;
 }
 
 const TradingViewWidget = ({
@@ -18,6 +19,7 @@ const TradingViewWidget = ({
   config,
   height = 600,
   className,
+  lazy = false,
 }: TradingViewWidgetProps) => {
   const configuredHeight = Number(config.height);
 
@@ -26,7 +28,12 @@ const TradingViewWidget = ({
       ? configuredHeight
       : height;
 
-  const containerRef = useTradingViewWidget(scriptUrl, config, reservedHeight);
+  const containerRef = useTradingViewWidget(
+    scriptUrl,
+    config,
+    reservedHeight,
+    lazy,
+  );
 
   return (
     <div className="w-full">

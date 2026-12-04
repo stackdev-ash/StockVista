@@ -72,6 +72,7 @@ const Home = async () => {
             scriptUrl={`${scriptUrl}market-quotes.js`}
             config={MARKET_DATA_WIDGET_CONFIG}
             height={600}
+            lazy
           />
         </div>
 
@@ -81,6 +82,7 @@ const Home = async () => {
             scriptUrl={`${scriptUrl}timeline.js`}
             config={TOP_STORIES_WIDGET_CONFIG}
             height={600}
+            lazy
           />
         </div>
       </section>
@@ -92,6 +94,7 @@ const Home = async () => {
           scriptUrl={`${scriptUrl}stock-heatmap.js`}
           config={HEATMAP_WIDGET_CONFIG}
           height={600}
+          lazy
         />
       </section>
     </div>

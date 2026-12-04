@@ -1,30 +1,66 @@
-'use client';
-import { useEffect, useRef }     from "react";
+"use client";
+import { useEffect, useRef } from "react";
 
-const useTradingViewWidget = (scriptUrl: string, config: Record<string, unknown>, height = 600) => {
-    const containerRef = useRef<HTMLDivElement | null>(null);
+const useTradingViewWidget = (
+  scriptUrl: string,
+  config: Record<string, unknown>,
+  height = 600,
+  lazy = false,
+) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
-    useEffect(() => {
-        if (!containerRef.current) return;
-        if (containerRef.current.dataset.loaded) return;
-        containerRef.current.innerHTML = `<div class="tradingview-widget-container__widget" style="width: 100%; height: ${height}px;"></div>`;
+  useEffect(() => {
+    const container = containerRef.current;
 
-        const script = document.createElement("script");
-        script.src = scriptUrl;
-        script.async = true;
-        script.innerHTML = JSON.stringify(config);
+    if (!container) return;
 
-        containerRef.current.appendChild(script);
-        containerRef.current.dataset.loaded = 'true';
+    const loadWidget = () => {
+      if (container.dataset.loaded) return;
 
-        return () => {
-            if(containerRef.current) {
-                containerRef.current.innerHTML = '';
-                delete containerRef.current.dataset.loaded;
-            }
-        }
-    }, [scriptUrl, config, height])
+      container.innerHTML = `
+            <div
+                class="tradingview-widget-container__widget"
+                style="width: 100%; height: ${height}px;">
+            </div>
+        `;
 
-    return containerRef;
-}
-export default useTradingViewWidget
+      const script = document.createElement("script");
+
+      script.src = scriptUrl;
+      script.async = true;
+      script.innerHTML = JSON.stringify(config);
+
+      container.appendChild(script);
+      container.dataset.loaded = "true";
+    };
+
+    let observer: IntersectionObserver | undefined;
+
+    if (lazy && "IntersectionObserver" in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            loadWidget();
+            observer?.disconnect();
+          }
+        },
+        {
+          rootMargin: "200px",
+        },
+      );
+
+      observer.observe(container);
+    } else {
+      loadWidget();
+    }
+
+    return () => {
+      observer?.disconnect();
+      container.innerHTML = "";
+      delete container.dataset.loaded;
+    };
+  }, [scriptUrl, config, height, lazy]);
+
+  return containerRef;
+};
+export default useTradingViewWidget;
